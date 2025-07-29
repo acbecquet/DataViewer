@@ -1,50 +1,50 @@
-version '3.8'
+version: '3.8'
 
-services
-  db
-    image postgres15
-    environment
-      POSTGRES_DB teachos_db
-      POSTGRES_USER teachos_user
-      POSTGRES_PASSWORD teachos_pass
-    volumes
-      - postgres_datavarlibpostgresqldata
-    ports
-      - 54325432
+services:
+  db:
+    image: postgres:15
+    environment:
+      POSTGRES_DB: teachos_db
+      POSTGRES_USER: teachos_user
+      POSTGRES_PASSWORD: teachos_pass
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    ports:
+      - "5432:5432"
 
-  redis
-    image redis7-alpine
-    ports
-      - 63796379
-    volumes
-      - redis_datadata
+  redis:
+    image: redis:7-alpine
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis_data:/data
 
-  backend
-    build .backend
-    ports
-      - 80008000
-    depends_on
+  backend:
+    build: ./backend
+    ports:
+      - "8000:8000"
+    depends_on:
       - db
       - redis
-    environment
-      - DATABASE_URL=postgresqlteachos_userteachos_pass@dbteachos_db
-      - REDIS_URL=redisredis6379
-    volumes
-      - .backendapp
-    command uvicorn app.mainapp --host 0.0.0.0 --port 8000 --reload
+    environment:
+      - DATABASE_URL=postgresql://teachos_user:teachos_pass@db/teachos_db
+      - REDIS_URL=redis://redis:6379
+    volumes:
+      - ./backend:/app
+    command: uvicorn app.main:app --host 0.0.0.0 --port 8000 --reload
 
-  frontend
-    build .frontend
-    ports
-      - 30003000
-    depends_on
+  frontend:
+    build: ./frontend
+    ports:
+      - "3000:3000"
+    depends_on:
       - backend
-    volumes
-      - .frontendapp
-      - appnode_modules
-    environment
-      - REACT_APP_API_URL=httplocalhost8000
+    volumes:
+      - ./frontend:/app
+      - /app/node_modules
+    environment:
+      - REACT_APP_API_URL=http://localhost:8000
 
-volumes
-  postgres_data
-  redis_data
+volumes:
+  postgres_data:
+  redis_data:
