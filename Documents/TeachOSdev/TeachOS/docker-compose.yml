@@ -1,0 +1,50 @@
+version '3.8'
+
+services
+  db
+    image postgres15
+    environment
+      POSTGRES_DB teachos_db
+      POSTGRES_USER teachos_user
+      POSTGRES_PASSWORD teachos_pass
+    volumes
+      - postgres_datavarlibpostgresqldata
+    ports
+      - 54325432
+
+  redis
+    image redis7-alpine
+    ports
+      - 63796379
+    volumes
+      - redis_datadata
+
+  backend
+    build .backend
+    ports
+      - 80008000
+    depends_on
+      - db
+      - redis
+    environment
+      - DATABASE_URL=postgresqlteachos_userteachos_pass@dbteachos_db
+      - REDIS_URL=redisredis6379
+    volumes
+      - .backendapp
+    command uvicorn app.mainapp --host 0.0.0.0 --port 8000 --reload
+
+  frontend
+    build .frontend
+    ports
+      - 30003000
+    depends_on
+      - backend
+    volumes
+      - .frontendapp
+      - appnode_modules
+    environment
+      - REACT_APP_API_URL=httplocalhost8000
+
+volumes
+  postgres_data
+  redis_data
