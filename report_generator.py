@@ -387,26 +387,15 @@ class ReportGenerator:
                 # Correct argument order
                 fig, sample_names_returned = processing.plot_all_samples(numeric_data, plot_option, num_columns_per_sample, sample_names)
 
-                # Calculate plot width based on aspect ratio to maintain proportions
-                if is_user_test_simulation and hasattr(fig, 'is_split_plot') and fig.is_split_plot:
-                    # For User Test Simulation split plots
-                    plt.savefig(plot_image_path, dpi=150, bbox_inches='tight')
-                    debug_print(f"DEBUG: Saved User Test Simulation split plot: {plot_image_path}")
+                # Standard single plots - maintain current aspect ratio (2.29/1.72 ≈ 1.33)
+                plt.savefig(plot_image_path, dpi=150)
+                debug_print(f"DEBUG: Saved standard plot: {plot_image_path}")
 
-                    # Wider aspect ratio for split plots
-                    plot_width = Inches(3.5)  # Maintain aspect ratio for split plots
-                    debug_print(f"DEBUG: Split plot {i}: positioning at left={current_left}, width={plot_width}")
-                    slide.shapes.add_picture(plot_image_path, current_left, plot_top, plot_width, plot_height)
-                else:
-                    # Standard single plots - maintain current aspect ratio (2.29/1.72 ≈ 1.33)
-                    plt.savefig(plot_image_path, dpi=150)
-                    debug_print(f"DEBUG: Saved standard plot: {plot_image_path}")
-
-                    # Calculate width to maintain aspect ratio with 2" height
-                    aspect_ratio = 2.29 / 1.72  # Current aspect ratio from original code
-                    plot_width = plot_height * aspect_ratio  # Maintain aspect ratio
-                    debug_print(f"DEBUG: Standard plot {i}: positioning at left={current_left}, width={plot_width}")
-                    slide.shapes.add_picture(plot_image_path, current_left, plot_top, plot_width, plot_height)
+                # Calculate width to maintain aspect ratio with 2" height
+                aspect_ratio = 2.29 / 1.72  # Current aspect ratio from original code
+                plot_width = plot_height * aspect_ratio  # Maintain aspect ratio
+                debug_print(f"DEBUG: Standard plot {i}: positioning at left={current_left}, width={plot_width}")
+                slide.shapes.add_picture(plot_image_path, current_left, plot_top, plot_width, plot_height)
 
                 # Move to next position for cascade effect
                 current_left += plot_width
@@ -520,7 +509,7 @@ class ReportGenerator:
 
             # Add table/plots
             plot_sheet_names = get_plot_sheet_names()
-            is_plotting = sheet_name in plot_sheet_names
+            is_plotting = plotting_sheet_test(sheet_name, full_sample_data)
 
             # For test reports, ALWAYS use processed data for tables
             table_width = Inches(8.07) if is_plotting else Inches(13.03)
@@ -680,7 +669,7 @@ class ReportGenerator:
                     run.font.size = Pt(32)
                     run.font.bold = True
 
-                    is_plotting = sheet_name in plot_sheet_names
+                    is_plotting = plotting_sheet_test(sheet_name, full_sample_data)
                     if not is_plotting:
                         if processed_data.empty:
                             debug_print(f"Skipping non-plotting sheet '{sheet_name}' due to empty data.")
@@ -864,7 +853,7 @@ class ReportGenerator:
                     run.font.size = Pt(32)
                     run.font.bold = True
 
-                    is_plotting = sheet_name in plot_sheet_names
+                    is_plotting = plotting_sheet_test(sheet_name, full_sample_data)
                     if not is_plotting:
                         if processed_data.empty:
                             debug_print(f"Skipping non-plotting sheet '{sheet_name}' due to empty data.")

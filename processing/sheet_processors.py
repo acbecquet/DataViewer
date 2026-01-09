@@ -311,6 +311,7 @@ def process_user_test_simulation(data):
 def get_processing_function(sheet_name):
     """
     Get the appropriate processing function for a sheet based on its name.
+    Uses partial matching to allow flexibility in sheet names.
 
     Args:
         sheet_name (str): Name of the sheet.
@@ -318,10 +319,30 @@ def get_processing_function(sheet_name):
     Returns:
         callable: Function to process the sheet.
     """
+    debug_print(f"DEBUG: get_processing_function called with sheet_name: {sheet_name}")
+    
     functions = get_processing_functions()
+    
+    # Check for legacy first
     if "legacy" in sheet_name.lower():
+        debug_print(f"DEBUG: Matched legacy test for sheet: {sheet_name}")
         return process_legacy_test
-    return functions.get(sheet_name, functions["default"])
+    
+    # Try exact match first
+    if sheet_name in functions:
+        debug_print(f"DEBUG: Exact match found for sheet: {sheet_name}")
+        return functions[sheet_name]
+    
+    # Try partial matching - check if any registered test name is contained in the sheet name
+    sheet_lower = sheet_name.lower()
+    for registered_name, func in functions.items():
+        if registered_name.lower() in sheet_lower:
+            debug_print(f"DEBUG: Partial match found - '{registered_name}' in '{sheet_name}'")
+            return func
+    
+    # No match found, return default
+    debug_print(f"DEBUG: No match found for sheet: {sheet_name}, using default processor")
+    return functions["default"]
 
 def get_processing_functions():
     """
@@ -344,11 +365,13 @@ def get_processing_functions():
         "User Simulation Test": process_user_test_simulation,
         "Horizontal Puffing Test": process_horizontal_test,
         "Extended Test": process_extended_test,
-        "Long Puff Test": process_long_puff_test,
+        "Long Puff": process_long_puff_lifetime_test,
         "Long Puff Lifetime Test": process_long_puff_lifetime_test,
-        "Rapid Puff Test": process_rapid_puff_test,
+        "Rapid Puff Test": process_rapid_puff_lifetime_test,
+        "Rapid Puff": process_rapid_puff_lifetime_test,
         "Rapid Puff Lifetime Test": process_rapid_puff_lifetime_test,
         "Intense Test": process_intense_test,
+        "Intense": process_intense_test,
         "Big Headspace Low T Test": process_big_head_low_t_test,
         "Big Headspace Serial Test": process_big_head_serial_test,
         "Anti-Burn Protection Test": process_burn_protection_test,
